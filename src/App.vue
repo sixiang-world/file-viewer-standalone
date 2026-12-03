@@ -232,7 +232,14 @@ function loadFromUrlParams() {
   const url = params.get('url')
   if (url) {
     // 加载远程 URL
-    filename.value = decodeURIComponent(url.split('/').pop() || url)
+    // Query parameters and fragments belong to the URL, not the displayed filename.
+    const basename = url.split(/[?#]/, 1)[0].split('/').pop() || 'download'
+    try {
+      filename.value = decodeURIComponent(basename)
+    } catch {
+      // A literal percent sign is still usable in a remote resource URL.
+      filename.value = basename
+    }
     fileUrl.value = url
     file.value = undefined
     showWelcome.value = false
